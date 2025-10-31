@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="utf-8"/>
+    <title>Formulario Curso</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet"/>
+
+    <style>
+        .form-section h1 {
+            font-weight: 600;
+            margin-bottom: 1.5rem;
+            color: #343a40;
+        }
+    </style>
+</head>
+
+<body class="bg-light">
+<div class="container mt-5">
+
+    <div class="form-section">
+        <h1 th:text="${curso.id} != null ? '✏️ Editar Curso' : '➕ Nuevo Curso'"></h1>
+    </div>
+    <div th:if="${mensajeError}" class="alert alert-danger" role="alert" th:text="${mensajeError}">
+    </div>
+    <div class="card shadow-lg border-0">
+        <div class="card-body">
+            <div id="validacion-mensaje" class="alert alert-danger d-none" role="alert"></div>
+
+            <form th:action="@{/guardar}" th:object="${curso}" method="post" id="curso-form">
+
+                <div class="mb-3">
+                    <label for="nombreInput" class="form-label fw-bold">Nombre del Curso</label>
+                    <input id="nombreInput" class="form-control" th:field="*{nombre}" />
+
+                    <div id="error-nombre-feedback" class="invalid-feedback">
+                        El nombre del curso es obligatorio.
+                    </div>
+
+                    <div th:if="${#fields.hasErrors('nombre')}" class="text-danger" th:errors="*{nombre}"></div>
+                </div>
+
+                <div class="mb-3">
+                    <label for="descripcionInput" class="form-label fw-bold">Descripción</label>
+                    <textarea id="descripcionInput" class="form-control" th:field="*{descripcion}" rows="4"></textarea>
+
+                    <div id="error-descripcion-feedback" class="invalid-feedback">
+                        Debe proporcionar una descripción.
+                    </div>
+
+                    <div id="error-descripcion-thymeleaf" th:if="${#fields.hasErrors('descripcion')}" class="text-danger" th:errors="*{descripcion}"></div>
+                </div>
+
+                <input type="hidden" th:field="*{id}" />
+
+                <hr class="my-4">
+
+                <div class="d-flex justify-content-end">
+                    <a class="btn btn-outline-secondary me-2" th:href="@{/}">Cancelar</a>
+                    <button class="btn btn-primary shadow-sm" type="submit">Guardar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+    const form = document.getElementById('curso-form');
+    const nombreInput = document.getElementById('nombreInput');
+    const descripcionInput = document.getElementById('descripcionInput');
+    const mensajeDiv = document.getElementById('validacion-mensaje');
+
+    // Obtenemos los contenedores de feedback de Bootstrap
+    const nombreFeedback = document.getElementById('error-nombre-feedback');
+    const descripcionFeedback = document.getElementById('error-descripcion-feedback');
+
+    form.addEventListener('submit', function(event) {
+        let esValido = true;
+
+        // 1. Resetear el estado visual de los campos
+        mensajeDiv.classList.add('d-none');
+        nombreInput.classList.remove('is-invalid'); // Usamos la clase nativa de Bootstrap
+        descripcionInput.classList.remove('is-invalid');
+        nombreFeedback.style.display = 'none'; // Ocultamos el mensaje de feedback
+        descripcionFeedback.style.display = 'none';
+
+        // 2. Validación del campo Nombre
+        if (nombreInput.value.trim().length === 0) {
+            esValido = false;
+            nombreInput.classList.add('is-invalid'); // Añade borde rojo y icono de Bootstrap
+            nombreFeedback.style.display = 'block'; // Muestra el mensaje de feedback
+        }
+
+        // 3. Validación del campo Descripción
+        if (descripcionInput.value.trim().length === 0) {
+            esValido = false;
+            descripcionInput.classList.add('is-invalid');
+            descripcionFeedback.style.display = 'block';
+        }
+
+        // 4. Detener el envío si no es válido
+        if (!esValido) {
+            event.preventDefault();
+            mensajeDiv.innerHTML = "Por favor, complete todos los campos obligatorios.";
+            mensajeDiv.classList.remove('d-none');
+        }
+    });
+</script>
+</body>
+</html>
